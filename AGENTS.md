@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Admin access
+- Every admin server function uses requireSupabaseAuth then `assertAdmin` (src/lib/admin.server.ts): it checks ADMIN_EMAIL, the admin role and aal2. Why: role must be enforced server-side with TOTP.
+- Admin RLS policies use `public.is_admin()` (role + aal2), `to authenticated`. Why: DB-level enforcement.
+- user_roles has no client write grants; trigger `guard_admin_role` + single-admin unique index reject other admins. Why: no promotion path from any UI.
+- Public sign-up is disabled; the owner is provisioned only via `requestOwnerAccess` invite to ADMIN_EMAIL. Why: no public admin registration.
