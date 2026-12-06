@@ -8,6 +8,13 @@
       "when": 1796385388852,
       "tag": "0000_single_admin_setup",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796519573769,
+      "tag": "0001_create_campanhas_numeros",
+      "breakpoints": true
     }
   ]
 }

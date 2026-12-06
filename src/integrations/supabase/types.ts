@@ -30,6 +30,97 @@ export type Database = {
         }
         Relationships: []
       }
+      campanhas: {
+        Row: {
+          criado_em: string
+          data_encerramento: string | null
+          descricao: string
+          descricao_curta: string
+          destaque: boolean
+          ganhador_pedido_id: string | null
+          id: string
+          imagens: string[]
+          numero_sorteado: number | null
+          premio: string
+          regulamento: string
+          slug: string
+          status: Database["public"]["Enums"]["campanha_status"]
+          titulo: string
+          total_numeros: number
+          valor_por_numero: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          data_encerramento?: string | null
+          descricao?: string
+          descricao_curta?: string
+          destaque?: boolean
+          ganhador_pedido_id?: string | null
+          id?: string
+          imagens?: string[]
+          numero_sorteado?: number | null
+          premio?: string
+          regulamento?: string
+          slug: string
+          status?: Database["public"]["Enums"]["campanha_status"]
+          titulo: string
+          total_numeros: number
+          valor_por_numero?: number | null
+        }
+        Update: {
+          criado_em?: string
+          data_encerramento?: string | null
+          descricao?: string
+          descricao_curta?: string
+          destaque?: boolean
+          ganhador_pedido_id?: string | null
+          id?: string
+          imagens?: string[]
+          numero_sorteado?: number | null
+          premio?: string
+          regulamento?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["campanha_status"]
+          titulo?: string
+          total_numeros?: number
+          valor_por_numero?: number | null
+        }
+        Relationships: []
+      }
+      numeros: {
+        Row: {
+          campanha_id: string
+          id: string
+          numero: number
+          pedido_id: string | null
+          status: Database["public"]["Enums"]["numero_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          campanha_id: string
+          id?: string
+          numero: number
+          pedido_id?: string | null
+          status?: Database["public"]["Enums"]["numero_status"]
+        }
+        Update: {
+          campanha_id?: string
+          id?: string
+          numero?: number
+          pedido_id?: string | null
+          status?: Database["public"]["Enums"]["numero_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "numeros_campanha_id_fkey"
+            columns: ["campanha_id"]
+            isOneToOne: false
+            referencedRelation: "campanhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -68,6 +159,8 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      campanha_status: "rascunho" | "ativa" | "pausada" | "encerrada"
+      numero_status: "livre" | "reservado" | "vendido"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -196,6 +289,8 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      campanha_status: ["rascunho", "ativa", "pausada", "encerrada"],
+      numero_status: ["livre", "reservado", "vendido"],
     },
   },
 } as const

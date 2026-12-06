@@ -9,21 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AdminDefinirSenhaRouteImport } from './routes/admin/definir-senha'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated/admin/dashboard'
 import { Route as AuthenticatedAdminMfaRouteImport } from './routes/_authenticated/admin/mfa'
+import { Route as SiteCampanhasIndexRouteImport } from './routes/_site/campanhas/index'
+import { Route as SiteCampanhasSlugRouteImport } from './routes/_site/campanhas/$slug'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
 } as any)
 const AdminDefinirSenhaRoute = AdminDefinirSenhaRouteImport.update({
   id: '/admin/definir-senha',
@@ -46,29 +53,46 @@ const AuthenticatedAdminMfaRoute = AuthenticatedAdminMfaRouteImport.update({
   path: '/admin/mfa',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const SiteCampanhasIndexRoute = SiteCampanhasIndexRouteImport.update({
+  id: '/campanhas/',
+  path: '/campanhas/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteCampanhasSlugRoute = SiteCampanhasSlugRouteImport.update({
+  id: '/campanhas/$slug',
+  path: '/campanhas/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof SiteIndexRoute
   '/admin/definir-senha': typeof AdminDefinirSenhaRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/admin/mfa': typeof AuthenticatedAdminMfaRoute
+  '/campanhas/$slug': typeof SiteCampanhasSlugRoute
+  '/campanhas/': typeof SiteCampanhasIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof SiteIndexRoute
   '/admin/definir-senha': typeof AdminDefinirSenhaRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/admin/mfa': typeof AuthenticatedAdminMfaRoute
+  '/campanhas/$slug': typeof SiteCampanhasSlugRoute
+  '/campanhas': typeof SiteCampanhasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_site': typeof SiteRouteWithChildren
   '/admin/definir-senha': typeof AdminDefinirSenhaRoute
   '/admin/login': typeof AdminLoginRoute
+  '/_site/': typeof SiteIndexRoute
   '/_authenticated/admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/admin/mfa': typeof AuthenticatedAdminMfaRoute
+  '/_site/campanhas/$slug': typeof SiteCampanhasSlugRoute
+  '/_site/campanhas/': typeof SiteCampanhasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -78,6 +102,8 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/dashboard'
     | '/admin/mfa'
+    | '/campanhas/$slug'
+    | '/campanhas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -85,38 +111,50 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/dashboard'
     | '/admin/mfa'
+    | '/campanhas/$slug'
+    | '/campanhas'
   id:
     | '__root__'
-    | '/'
     | '/_authenticated'
+    | '/_site'
     | '/admin/definir-senha'
     | '/admin/login'
+    | '/_site/'
     | '/_authenticated/admin/dashboard'
     | '/_authenticated/admin/mfa'
+    | '/_site/campanhas/$slug'
+    | '/_site/campanhas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  SiteRoute: typeof SiteRouteWithChildren
   AdminDefinirSenhaRoute: typeof AdminDefinirSenhaRoute
   AdminLoginRoute: typeof AdminLoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
     }
     '/admin/definir-senha': {
       id: '/admin/definir-senha'
@@ -146,6 +184,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMfaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_site/campanhas/': {
+      id: '/_site/campanhas/'
+      path: '/campanhas'
+      fullPath: '/campanhas/'
+      preLoaderRoute: typeof SiteCampanhasIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/campanhas/$slug': {
+      id: '/_site/campanhas/$slug'
+      path: '/campanhas/$slug'
+      fullPath: '/campanhas/$slug'
+      preLoaderRoute: typeof SiteCampanhasSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
   }
 }
 
@@ -162,9 +214,23 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface SiteRouteChildren {
+  SiteIndexRoute: typeof SiteIndexRoute
+  SiteCampanhasSlugRoute: typeof SiteCampanhasSlugRoute
+  SiteCampanhasIndexRoute: typeof SiteCampanhasIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteIndexRoute: SiteIndexRoute,
+  SiteCampanhasSlugRoute: SiteCampanhasSlugRoute,
+  SiteCampanhasIndexRoute: SiteCampanhasIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  SiteRoute: SiteRouteWithChildren,
   AdminDefinirSenhaRoute: AdminDefinirSenhaRoute,
   AdminLoginRoute: AdminLoginRoute,
 }
