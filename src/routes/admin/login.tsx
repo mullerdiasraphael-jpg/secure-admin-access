@@ -7,6 +7,7 @@ import { requestOwnerAccess } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import logo from "@/assets/adega-boca-seca-logo.png.asset.json";
 
 export const Route = createFileRoute("/admin/login")({
   head: () => ({ meta: [{ title: "Acesso administrativo" }, { name: "robots", content: "noindex" }] }),
@@ -47,7 +48,8 @@ function AdminLogin() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6">
-        <h1 className="text-xl font-semibold">Acesso administrativo</h1>
+        <img src={logo.url} alt="Adega Boca Seca" className="mx-auto h-20 w-auto" />
+        <h1 className="text-center text-xl font-semibold">Acesso administrativo</h1>
         <div className="space-y-2">
           <Label htmlFor="email">E-mail</Label>
           <Input id="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -61,6 +63,17 @@ function AdminLogin() {
         <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={onFirstAccess}>
           Primeiro acesso / esqueci a senha
         </Button>
+        <details className="rounded-md border p-3 text-xs text-muted-foreground">
+          <summary className="cursor-pointer font-medium text-foreground">Ainda não tem conta? Configuração do proprietário</summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-4">
+            <li>Clique em "Primeiro acesso / esqueci a senha".</li>
+            <li>Abra o convite enviado ao e-mail autorizado do proprietário.</li>
+            <li>Defina sua senha (mínimo de 12 caracteres).</li>
+            <li>Configure o app autenticador lendo o QR code.</li>
+            <li>Depois disso, entre aqui com e-mail, senha e código.</li>
+          </ol>
+          <p className="mt-2">Não existe cadastro público. Outros e-mails não recebem acesso.</p>
+        </details>
       </form>
     </main>
   );
