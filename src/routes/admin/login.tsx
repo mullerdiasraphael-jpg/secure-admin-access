@@ -26,6 +26,7 @@ function AdminLogin() {
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<"ok" | "error" | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,9 +41,17 @@ function AdminLogin() {
 
   async function onFirstAccess() {
     setBusy(true);
-    await requestAccess();
-    setBusy(false);
-    setMsg("Se este painel tiver um proprietário cadastrado, um link para definir a senha foi enviado ao e-mail dele.");
+    setMsg(null);
+    setSent(null);
+    try {
+      await requestAccess();
+      setSent("ok");
+    } catch (err) {
+      console.error("[admin] first access request failed", err);
+      setSent("error");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -61,8 +70,18 @@ function AdminLogin() {
         {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
         <Button type="submit" className="w-full" disabled={busy}>Entrar</Button>
         <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={onFirstAccess}>
-          Primeiro acesso / esqueci a senha
+          {busy ? "Enviando…" : "Primeiro acesso / esqueci a senha"}
         </Button>
+        {sent === "ok" && (
+          <p role="status" className="rounded-md border border-primary/50 bg-primary/10 p-3 text-sm text-foreground">
+            Pedido enviado. O link para definir a senha vai para o e-mail autorizado do proprietário. Verifique a caixa de entrada e o spam.
+          </p>
+        )}
+        {sent === "error" && (
+          <p role="alert" className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-foreground">
+            Não foi possível enviar agora. Tente novamente em alguns minutos.
+          </p>
+        )}
         <details className="rounded-md border p-3 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-medium text-foreground">Ainda não tem conta? Configuração do proprietário</summary>
           <ol className="mt-2 list-decimal space-y-1 pl-4">
